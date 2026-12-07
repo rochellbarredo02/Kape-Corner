@@ -347,7 +347,8 @@ function renderCart() {
         <img
   src="${escapeHTML(item.image)}"
   alt="${escapeHTML(item.name)}"
-  onerror="this.onerror=null;this.style.display='none';"
+  onerror="this.style.display='none';"
+  >
 
         <div class="info">
           <strong>${escapeHTML(item.name)}</strong>
