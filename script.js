@@ -238,7 +238,7 @@ function renderMenu() {
         src="${escapeHTML(item.image)}"
         alt="${escapeHTML(item.name)}"
         loading="lazy"
-        onerror="this.onerror=null;this.style.display='none';"
+        onerror="this.style.display='none';"
       >
 
       <div class="card-body">
