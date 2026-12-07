@@ -4,21 +4,18 @@ const CART_KEY = "kapeCorner.cart.v1";
 const DELIVERY_FEE = 40;
 const MAX_QTY = 20;
 
-const STATUSES = [
-  "Pending",
-  "Preparing",
-  "Ready",
-  "Completed",
-  "Cancelled"
-];
-
+const STATUSES = ["Pending", "Preparing", "Ready", "Completed", "Cancelled"];
 const LOCKED = ["Completed", "Cancelled"];
 
 const $ = (selector) => document.querySelector(selector);
 
+const FALLBACK_IMAGE =
+  "https://placehold.co/600x400/f3eadb/5b3f2b?text=Kape+Corner";
+
 /* ==========================================
    MENU PRODUCTS
 ========================================== */
+
 const MENU = [
   {
     id: "d1",
@@ -119,41 +116,28 @@ const MENU = [
 ];
 
 /* ==========================================
-   GLOBAL DATA
+   STORAGE
 ========================================== */
 
-let cart = loadCart();
-let orders = loadOrders();
-let editingOrderId = null;
-
-/* ==========================================
-   STORAGE FUNCTIONS
-========================================== */
-
-function loadOrders() {
+function readStorage(key) {
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const data = JSON.parse(localStorage.getItem(key));
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
+}
+
+let cart = readStorage(CART_KEY);
+let orders = readStorage(STORAGE_KEY);
+let editingOrderId = null;
+
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
 function saveOrders() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-}
-
-function loadCart() {
-  try {
-    const data = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCart() {
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
 /* ==========================================
@@ -190,6 +174,7 @@ function generateReference() {
 
 function showToast(message, bad = false) {
   const toast = $("#toast");
+  if (!toast) return;
 
   toast.textContent = message;
   toast.classList.toggle("bad", bad);
@@ -203,13 +188,30 @@ function showToast(message, bad = false) {
 }
 
 function getOrderType() {
-  return $('input[name="type"]:checked').value;
+  return $('input[name="type"]:checked')?.value || "Pickup";
 }
 
 function getSubtotal(items) {
   return items.reduce((total, item) => {
-    return total + item.price * item.qty;
+    return total + Number(item.price) * Number(item.qty);
   }, 0);
+}
+
+function imageHTML(item, className) {
+  const image = escapeHTML(item.image || FALLBACK_IMAGE);
+  const name = escapeHTML(item.name);
+
+  return `
+    <img
+      src="${image}"
+      alt="${name}"
+      class="${className}"
+      loading="eager"
+      referrerpolicy="no-referrer"
+      style="display:block;width:100%;height:200px;object-fit:cover;background:#eee;"
+      onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+    >
+  `;
 }
 
 /* ==========================================
@@ -218,8 +220,10 @@ function getSubtotal(items) {
 
 function renderMenu() {
   const grid = $("#menuGrid");
-  const search = $("#menuSearch").value.toLowerCase().trim();
-  const filter = $("#menuFilter").value;
+  if (!grid) return;
+
+  const search = ($("#menuSearch")?.value || "").toLowerCase().trim();
+  const filter = $("#menuFilter")?.value || "all";
 
   const filtered = MENU.filter(item => {
     const matchesSearch =
@@ -234,12 +238,7 @@ function renderMenu() {
 
   grid.innerHTML = filtered.map(item => `
     <article class="card">
-      <img
-        src="${escapeHTML(item.image)}"
-        alt="${escapeHTML(item.name)}"
-        loading="lazy"
-        onerror="this.style.display='none';"
-      >
+      ${imageHTML(item, "menu-image")}
 
       <div class="card-body">
         <span class="cat">${escapeHTML(item.category)}</span>
@@ -250,24 +249,24 @@ function renderMenu() {
         <button
           class="btn btn-primary btn-sm"
           type="button"
-          data-add="${item.id}">
+          data-add="${escapeHTML(item.id)}">
           Add to cart
         </button>
       </div>
     </article>
   `).join("");
 
-  $("#menuEmpty").hidden = filtered.length !== 0;
+  if ($("#menuEmpty")) {
+    $("#menuEmpty").hidden = filtered.length !== 0;
+  }
 }
 
-
 /* ==========================================
-   ADD TO CART
+   CART FUNCTIONS
 ========================================== */
 
 function addToCart(id) {
   const product = MENU.find(item => item.id === id);
-
   if (!product) return;
 
   const existing = cart.find(item => item.id === id);
@@ -277,7 +276,6 @@ function addToCart(id) {
       showToast("Maximum quantity is 20.", true);
       return;
     }
-
     existing.qty++;
   } else {
     cart.push({
@@ -291,17 +289,11 @@ function addToCart(id) {
 
   saveCart();
   renderCart();
-
   showToast(product.name + " added to cart!");
 }
 
-/* ==========================================
-   CART FUNCTIONS
-========================================== */
-
 function changeQuantity(id, amount) {
   const item = cart.find(product => product.id === id);
-
   if (!item) return;
 
   item.qty += amount;
@@ -319,15 +311,22 @@ function changeQuantity(id, amount) {
 
 function removeFromCart(id) {
   cart = cart.filter(item => item.id !== id);
-
   saveCart();
   renderCart();
-
   showToast("Item removed from cart.");
+}
+
+function updateTotal() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+
+  if ($("#orderCount")) {
+    $("#orderCount").textContent = count;
+  }
 }
 
 function renderCart() {
   const box = $("#cartBox");
+  if (!box) return;
 
   if (cart.length === 0) {
     box.innerHTML = `
@@ -339,15 +338,13 @@ function renderCart() {
     return;
   }
 
+  const subtotal = getSubtotal(cart);
+  const delivery = getOrderType() === "Delivery" ? DELIVERY_FEE : 0;
+
   box.innerHTML = `
     ${cart.map(item => `
       <div class="cart-line">
-
-<img
-  src="${escapeHTML(item.image)}"
-  alt="${escapeHTML(item.name)}"
-  onerror="this.style.display='none';"
->
+        ${imageHTML(item, "cart-image")}
 
         <div class="info">
           <strong>${escapeHTML(item.name)}</strong>
@@ -355,43 +352,33 @@ function renderCart() {
         </div>
 
         <div class="qty">
-          <button type="button" data-minus="${item.id}">−</button>
+          <button type="button" data-minus="${escapeHTML(item.id)}">−</button>
           <span>${item.qty}</span>
-          <button type="button" data-plus="${item.id}">+</button>
+          <button type="button" data-plus="${escapeHTML(item.id)}">+</button>
         </div>
 
         <button
           type="button"
           class="btn btn-danger btn-sm"
-          data-remove="${item.id}">
+          data-remove="${escapeHTML(item.id)}">
           Remove
         </button>
-
       </div>
     `).join("")}
 
     <div class="totals">
       <span>Subtotal</span>
-      <strong>${peso(getSubtotal(cart))}</strong>
+      <strong>${peso(subtotal)}</strong>
 
       <span>Delivery fee</span>
-      <strong>${peso(getOrderType() === "Delivery" ? DELIVERY_FEE : 0)}</strong>
+      <strong>${peso(delivery)}</strong>
 
       <span class="grand">Total</span>
-      <strong class="grand">${peso(
-        getSubtotal(cart) +
-        (getOrderType() === "Delivery" ? DELIVERY_FEE : 0)
-      )}</strong>
+      <strong class="grand">${peso(subtotal + delivery)}</strong>
     </div>
   `;
 
   updateTotal();
-}
-
-function updateTotal() {
-  const count = cart.reduce((sum, item) => sum + item.qty, 0);
-
-  $("#orderCount").textContent = count;
 }
 
 /* ==========================================
@@ -401,9 +388,13 @@ function updateTotal() {
 function updateDelivery() {
   const isDelivery = getOrderType() === "Delivery";
 
-  $("#addressField").hidden = !isDelivery;
+  if ($("#addressField")) {
+    $("#addressField").hidden = !isDelivery;
+  }
 
-  $("#custAddress").required = isDelivery;
+  if ($("#custAddress")) {
+    $("#custAddress").required = isDelivery;
+  }
 
   renderCart();
 }
@@ -423,8 +414,12 @@ function clearErrors() {
 }
 
 function setError(input, message, errorId) {
+  if (!input) return;
+
   input.classList.add("invalid");
-  $("#" + errorId).textContent = message;
+
+  const error = $("#" + errorId);
+  if (error) error.textContent = message;
 }
 
 function validateOrder() {
@@ -436,12 +431,14 @@ function validateOrder() {
   const phone = $("#custPhone");
   const address = $("#custAddress");
 
-  if (name.value.trim().length < 2) {
+  if (!name || name.value.trim().length < 2) {
     setError(name, "Please enter your full name.", "err-name");
     valid = false;
   }
 
-  const cleanPhone = phone.value.replace(/[\s-]/g, "");
+  const cleanPhone = phone
+    ? phone.value.replace(/[\s-]/g, "")
+    : "";
 
   if (!/^09\d{9}$/.test(cleanPhone)) {
     setError(phone, "Enter a valid 11-digit mobile number.", "err-phone");
@@ -450,7 +447,7 @@ function validateOrder() {
 
   if (
     getOrderType() === "Delivery" &&
-    address.value.trim().length < 5
+    (!address || address.value.trim().length < 5)
   ) {
     setError(
       address,
@@ -485,22 +482,19 @@ function placeOrder(event) {
     id: generateReference(),
     name: $("#custName").value.trim(),
     phone: $("#custPhone").value.trim(),
-    address: type === "Delivery"
-      ? $("#custAddress").value.trim()
-      : "",
-    type: type,
+    address: type === "Delivery" ? $("#custAddress").value.trim() : "",
+    type,
     payment: $("#custPayment").value,
     notes: $("#custNotes").value.trim(),
     items: cart.map(item => ({ ...item })),
-    subtotal: subtotal,
-    deliveryFee: deliveryFee,
+    subtotal,
+    deliveryFee,
     total: subtotal + deliveryFee,
     status: "Pending",
     date: new Date().toISOString()
   };
 
   orders.unshift(order);
-
   saveOrders();
 
   cart = [];
@@ -522,62 +516,52 @@ function placeOrder(event) {
 
 function showConfirmation(order) {
   const section = $("#confirmation");
+  const box = $("#confirmBox");
+
+  if (!section || !box) return;
 
   section.hidden = false;
 
-  $("#confirmBox").innerHTML = `
+  box.innerHTML = `
     <h3>Thank you, ${escapeHTML(order.name)}!</h3>
-
     <p>Your order has been successfully placed.</p>
-
     <p><strong>Reference:</strong> ${escapeHTML(order.id)}</p>
-
     <p><strong>Order type:</strong> ${escapeHTML(order.type)}</p>
-
     <p><strong>Payment:</strong> ${escapeHTML(order.payment)}</p>
-
-    <p><strong>Status:</strong>
-      <span class="status">Pending</span>
-    </p>
+    <p><strong>Status:</strong> Pending</p>
 
     <h3>Order summary</h3>
-
     <ul class="summary-list">
       ${order.items.map(item => `
-        <li>
-          ${escapeHTML(item.name)} × ${item.qty}
-          — ${peso(item.price * item.qty)}
-        </li>
+        <li>${escapeHTML(item.name)} × ${item.qty} — ${peso(item.price * item.qty)}</li>
       `).join("")}
     </ul>
 
     <p>Subtotal: ${peso(order.subtotal)}</p>
     <p>Delivery fee: ${peso(order.deliveryFee)}</p>
-
     <p class="grand">Total: ${peso(order.total)}</p>
 
-    <a href="#records" class="btn btn-primary">
-      Track my order
-    </a>
+    <a href="#records" class="btn btn-primary">Track my order</a>
   `;
 
   section.scrollIntoView({ behavior: "smooth" });
 }
 
 /* ==========================================
-   MY ORDERS DISPLAY
+   MY ORDERS
 ========================================== */
 
 function renderRecords() {
   const box = $("#recordsList");
+  if (!box) return;
 
-  const search = $("#searchBox").value.toLowerCase().trim();
-  const filter = $("#statusFilter").value;
+  const search = ($("#searchBox")?.value || "").toLowerCase().trim();
+  const filter = $("#statusFilter")?.value || "all";
 
   const filtered = orders.filter(order => {
     const matchesSearch =
-      order.name.toLowerCase().includes(search) ||
-      order.id.toLowerCase().includes(search);
+      String(order.name || "").toLowerCase().includes(search) ||
+      String(order.id || "").toLowerCase().includes(search);
 
     const matchesStatus =
       filter === "all" || order.status === filter;
@@ -587,9 +571,7 @@ function renderRecords() {
 
   if (filtered.length === 0) {
     box.innerHTML = `
-      <div class="panel empty">
-        No orders found.
-      </div>
+      <div class="panel empty">No orders found.</div>
     `;
     return;
   }
@@ -599,19 +581,11 @@ function renderRecords() {
 
     return `
       <article class="card record">
-
         <h3>${escapeHTML(order.name)}</h3>
-
         <p><strong>Reference:</strong> ${escapeHTML(order.id)}</p>
-
-        <p><strong>Date:</strong>
-          ${new Date(order.date).toLocaleString("en-PH")}
-        </p>
-
+        <p><strong>Date:</strong> ${new Date(order.date).toLocaleString("en-PH")}</p>
         <p><strong>Order type:</strong> ${escapeHTML(order.type)}</p>
-
         <p><strong>Payment:</strong> ${escapeHTML(order.payment)}</p>
-
         <p><strong>Mobile:</strong> ${escapeHTML(order.phone)}</p>
 
         ${order.address ? `
@@ -619,80 +593,57 @@ function renderRecords() {
         ` : ""}
 
         <h4>Items</h4>
-
         <ul class="summary-list">
-          ${order.items.map(item => `
-            <li>
-              ${escapeHTML(item.name)} × ${item.qty}
-            </li>
+          ${(order.items || []).map(item => `
+            <li>${escapeHTML(item.name)} × ${item.qty}</li>
           `).join("")}
         </ul>
 
         <p><strong>Total:</strong> ${peso(order.total)}</p>
-
         <p>
           <strong>Status:</strong>
-          <span class="status ${escapeHTML(order.status)}">
-            ${escapeHTML(order.status)}
-          </span>
+          <span class="status">${escapeHTML(order.status)}</span>
         </p>
 
         ${!locked ? `
           <div class="field">
             <label>Update status</label>
             <select data-status="${escapeHTML(order.id)}">
-              ${STATUSES.filter(status => status !== "Cancelled" || order.status !== "Pending" ? true : true)
-                .map(status => `
-                  <option
-                    value="${status}"
-                    ${order.status === status ? "selected" : ""}
-                  >
-                    ${status}
-                  </option>
-                `).join("")}
+              ${STATUSES.map(status => `
+                <option value="${status}" ${order.status === status ? "selected" : ""}>
+                  ${status}
+                </option>
+              `).join("")}
             </select>
           </div>
         ` : ""}
 
         <div class="row">
-
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-view="${escapeHTML(order.id)}">
+          <button type="button" class="btn btn-sm" data-view="${escapeHTML(order.id)}">
             View / Edit
           </button>
 
           ${!locked ? `
-            <button
-              type="button"
-              class="btn btn-danger btn-sm"
-              data-cancel="${escapeHTML(order.id)}">
+            <button type="button" class="btn btn-danger btn-sm" data-cancel="${escapeHTML(order.id)}">
               Cancel
             </button>
           ` : ""}
 
-          <button
-            type="button"
-            class="btn btn-danger btn-sm"
-            data-delete="${escapeHTML(order.id)}">
+          <button type="button" class="btn btn-danger btn-sm" data-delete="${escapeHTML(order.id)}">
             Delete
           </button>
-
         </div>
-
       </article>
     `;
   }).join("");
 }
 
 /* ==========================================
-   UPDATE ORDER STATUS
+   UPDATE STATUS
 ========================================== */
 
 function updateStatus(id, status) {
   const order = orders.find(item => item.id === id);
-
   if (!order) return;
 
   if (LOCKED.includes(order.status)) {
@@ -703,7 +654,6 @@ function updateStatus(id, status) {
   if (!STATUSES.includes(status)) return;
 
   order.status = status;
-
   saveOrders();
   renderRecords();
 
@@ -716,15 +666,11 @@ function updateStatus(id, status) {
 
 function cancelOrder(id) {
   const order = orders.find(item => item.id === id);
-
   if (!order || LOCKED.includes(order.status)) return;
 
-  if (!confirm("Are you sure you want to cancel this order?")) {
-    return;
-  }
+  if (!confirm("Are you sure you want to cancel this order?")) return;
 
   order.status = "Cancelled";
-
   saveOrders();
   renderRecords();
 
@@ -739,7 +685,6 @@ function deleteOrder(id) {
   if (!confirm("Permanently delete this order?")) return;
 
   orders = orders.filter(order => order.id !== id);
-
   saveOrders();
   renderRecords();
 
@@ -747,13 +692,15 @@ function deleteOrder(id) {
 }
 
 /* ==========================================
-   VIEW AND EDIT ORDER
+   VIEW / EDIT ORDER
 ========================================== */
 
 function viewOrder(id) {
   const order = orders.find(item => item.id === id);
-
   if (!order) return;
+
+  const dialog = $("#detailsDialog");
+  if (!dialog) return;
 
   editingOrderId = id;
 
@@ -761,13 +708,11 @@ function viewOrder(id) {
     <div class="panel">
       <p><strong>Reference:</strong> ${escapeHTML(order.id)}</p>
       <p><strong>Status:</strong> ${escapeHTML(order.status)}</p>
-
       <ul class="summary-list">
-        ${order.items.map(item => `
+        ${(order.items || []).map(item => `
           <li>${escapeHTML(item.name)} × ${item.qty}</li>
         `).join("")}
       </ul>
-
       <p><strong>Total:</strong> ${peso(order.total)}</p>
     </div>
   `;
@@ -785,18 +730,19 @@ function viewOrder(id) {
 
   clearErrors();
 
-  $("#detailsDialog").showModal();
+  if (typeof dialog.showModal === "function") {
+    dialog.showModal();
+  }
 }
 
 /* ==========================================
-   SAVE EDITED ORDER
+   SAVE EDIT
 ========================================== */
 
 function saveEdit(event) {
   event.preventDefault();
 
   const order = orders.find(item => item.id === editingOrderId);
-
   if (!order || LOCKED.includes(order.status)) return;
 
   clearErrors();
@@ -828,7 +774,6 @@ function saveEdit(event) {
   renderRecords();
 
   $("#detailsDialog").close();
-
   showToast("Order details updated.");
 }
 
@@ -893,82 +838,84 @@ function loadSampleOrders() {
    EVENT LISTENERS
 ========================================== */
 
-// Menu search
-$("#menuSearch").addEventListener("input", renderMenu);
-
-// Menu category filter
-$("#menuFilter").addEventListener("change", renderMenu);
-
-// Add items to cart
-$("#menuGrid").addEventListener("click", event => {
-  const button = event.target.closest("[data-add]");
-
-  if (button) {
-    addToCart(button.dataset.add);
-  }
-});
-
-// Cart buttons
-$("#cartBox").addEventListener("click", event => {
-  const plus = event.target.closest("[data-plus]");
-  const minus = event.target.closest("[data-minus]");
-  const remove = event.target.closest("[data-remove]");
-
-  if (plus) changeQuantity(plus.dataset.plus, 1);
-  if (minus) changeQuantity(minus.dataset.minus, -1);
-  if (remove) removeFromCart(remove.dataset.remove);
-});
-
-// Pickup / Delivery
-document.querySelectorAll('input[name="type"]').forEach(radio => {
-  radio.addEventListener("change", updateDelivery);
-});
-
-// Place order
-$("#orderForm").addEventListener("submit", placeOrder);
-
-// Search orders
-$("#searchBox").addEventListener("input", renderRecords);
-
-// Filter orders
-$("#statusFilter").addEventListener("change", renderRecords);
-
-// Order management buttons
-$("#recordsList").addEventListener("click", event => {
-  const view = event.target.closest("[data-view]");
-  const cancel = event.target.closest("[data-cancel]");
-  const del = event.target.closest("[data-delete]");
-
-  if (view) viewOrder(view.dataset.view);
-  if (cancel) cancelOrder(cancel.dataset.cancel);
-  if (del) deleteOrder(del.dataset.delete);
-});
-
-// Update order status
-$("#recordsList").addEventListener("change", event => {
-  const select = event.target.closest("[data-status]");
-
-  if (select) {
-    updateStatus(select.dataset.status, select.value);
-  }
-});
-
-// Edit order
-$("#editForm").addEventListener("submit", saveEdit);
-
-// Close edit dialog
-$("#dlgClose").addEventListener("click", () => {
-  $("#detailsDialog").close();
-});
-
-// Load sample orders
-$("#loadSample").addEventListener("click", loadSampleOrders);
-
-/* ==========================================
-   INITIALIZE SYSTEM
-========================================== */
-
 function initializeApp() {
+  const requiredElements = [
+    "#menuGrid",
+    "#menuSearch",
+    "#menuFilter",
+    "#cartBox",
+    "#orderForm",
+    "#recordsList"
+  ];
+
+  const missing = requiredElements.filter(selector => !$(selector));
+
+  if (missing.length) {
+    console.error("Missing HTML elements:", missing);
+    return;
+  }
+
+  $("#menuSearch").addEventListener("input", renderMenu);
+  $("#menuFilter").addEventListener("change", renderMenu);
+
+  $("#menuGrid").addEventListener("click", event => {
+    const button = event.target.closest("[data-add]");
+    if (button) addToCart(button.dataset.add);
+  });
+
+  $("#cartBox").addEventListener("click", event => {
+    const plus = event.target.closest("[data-plus]");
+    const minus = event.target.closest("[data-minus]");
+    const remove = event.target.closest("[data-remove]");
+
+    if (plus) changeQuantity(plus.dataset.plus, 1);
+    if (minus) changeQuantity(minus.dataset.minus, -1);
+    if (remove) removeFromCart(remove.dataset.remove);
+  });
+
+  document.querySelectorAll('input[name="type"]').forEach(radio => {
+    radio.addEventListener("change", updateDelivery);
+  });
+
+  $("#orderForm").addEventListener("submit", placeOrder);
+
+  if ($("#searchBox")) {
+    $("#searchBox").addEventListener("input", renderRecords);
+  }
+
+  if ($("#statusFilter")) {
+    $("#statusFilter").addEventListener("change", renderRecords);
+  }
+
+  $("#recordsList").addEventListener("click", event => {
+    const view = event.target.closest("[data-view]");
+    const cancel = event.target.closest("[data-cancel]");
+    const del = event.target.closest("[data-delete]");
+
+    if (view) viewOrder(view.dataset.view);
+    if (cancel) cancelOrder(cancel.dataset.cancel);
+    if (del) deleteOrder(del.dataset.delete);
+  });
+
+  $("#recordsList").addEventListener("change", event => {
+    const select = event.target.closest("[data-status]");
+    if (select) updateStatus(select.dataset.status, select.value);
+  });
+
+  if ($("#editForm")) {
+    $("#editForm").addEventListener("submit", saveEdit);
+  }
+
+  if ($("#dlgClose")) {
+    $("#dlgClose").addEventListener("click", () => {
+      $("#detailsDialog").close();
+    });
+  }
+
+  if ($("#loadSample")) {
+    $("#loadSample").addEventListener("click", loadSampleOrders);
+  }
+
   renderMenu();
   renderCart();
   renderRecords();
@@ -977,5 +924,9 @@ function initializeApp() {
   console.log("Kape Corner system initialized successfully!");
 }
 
-initializeApp();
-photo-1461023058943-07fcbe16d735 
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeApp);
+} else {
+  initializeApp();
+}
+   
