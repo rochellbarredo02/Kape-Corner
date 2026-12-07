@@ -23,7 +23,7 @@ const MENU = [
     category: "Drinks",
     price: 120,
     description: "Creamy coffee with delicious ube flavor.",
-    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700&auto=format&fit=crop&q=80"
+    image: "ube-latte.jpeg"
   },
   {
     id: "d2",
@@ -31,7 +31,7 @@ const MENU = [
     category: "Drinks",
     price: 85,
     description: "Traditional strong Filipino coffee.",
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700&auto=format&fit=crop&q=80"
+    image: "kapeng-barako.jepg"
   },
   {
     id: "d3",
@@ -39,7 +39,7 @@ const MENU = [
     category: "Drinks",
     price: 130,
     description: "Refreshing iced coffee with caramel.",
-    image: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=700&auto=format&fit=crop&q=80"
+    image: "caramel-iced-coffee.jpeg"
   },
   {
     id: "d4",
@@ -47,7 +47,7 @@ const MENU = [
     category: "Drinks",
     price: 75,
     description: "Refreshing Filipino calamansi drink.",
-    image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=700&auto=format&fit=crop&q=80"
+    image: "calamansi-cooler.jpeg"
   },
   {
     id: "b1",
@@ -55,7 +55,7 @@ const MENU = [
     category: "Bread & Pastry",
     price: 55,
     description: "Soft Filipino bread topped with cheese.",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&auto=format&fit=crop&q=80"
+    image: "ensaymada.jpeg"
   },
   {
     id: "b2",
@@ -63,7 +63,7 @@ const MENU = [
     category: "Bread & Pastry",
     price: 45,
     description: "Freshly baked Filipino bread.",
-    image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&auto=format&fit=crop&q=80"
+    image: "pandesal.jpeg"
   },
   {
     id: "b3",
@@ -71,7 +71,7 @@ const MENU = [
     category: "Bread & Pastry",
     price: 65,
     description: "Soft ube bread with creamy cheese.",
-    image: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=700&auto=format&fit=crop&q=80"
+    image: "ube-cheese-roll.jpeg"
   },
   {
     id: "b4",
@@ -79,7 +79,7 @@ const MENU = [
     category: "Bread & Pastry",
     price: 50,
     description: "Moist and freshly baked banana bread.",
-    image: "https://images.unsplash.com/photo-1608198093002-ad4e005484e5?w=700&auto=format&fit=crop&q=80"
+    image: "banana-bread.jpeg"
   },
   {
     id: "m1",
@@ -87,7 +87,7 @@ const MENU = [
     category: "Meals",
     price: 145,
     description: "Beef tapa, garlic rice, and egg.",
-    image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700&auto=format&fit=crop&q=80"
+    image: "tapsilog.jpeg"
   },
   {
     id: "m2",
@@ -95,7 +95,7 @@ const MENU = [
     category: "Meals",
     price: 135,
     description: "Filipino longganisa with rice and egg.",
-    image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&auto=format&fit=crop&q=80"
+    image: "longsilog.jpeg"
   },
   {
     id: "m3",
@@ -103,7 +103,7 @@ const MENU = [
     category: "Meals",
     price: 110,
     description: "Delicious chicken sandwich.",
-    image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700&auto=format&fit=crop&q=80"
+    image: "chicken-sandwich.jpeg"
   },
   {
     id: "m4",
@@ -111,7 +111,7 @@ const MENU = [
     category: "Meals",
     price: 100,
     description: "Filipino-style stir-fried noodles.",
-    image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&auto=format&fit=crop&q=80"
+    image: "pancit-canton.jpeg"
   }
 ];
 
