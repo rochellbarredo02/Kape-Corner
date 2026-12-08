@@ -1,19 +1,9 @@
 "use strict";
 
-const USERS_KEY = "kapeCorner.users.v1";
 const SESSION_KEY = "kapeCorner.session.v1";
 
-function getUsers() {
-  try {
-    const users = JSON.parse(
-      localStorage.getItem(USERS_KEY) || "[]"
-    );
-
-    return Array.isArray(users) ? users : [];
-  } catch {
-    return [];
-  }
-}
+const ADMIN_EMAIL = "admin@kapecorner.com";
+const ADMIN_PASSWORD = "KapeCorner123";
 
 const loginForm = document.getElementById("loginForm");
 
@@ -29,22 +19,20 @@ if (loginForm) {
 
     error.textContent = "";
 
-    const user = getUsers().find(account =>
-      String(account.email).toLowerCase() === email &&
-      account.password === password
-    );
+    if (
+      email === ADMIN_EMAIL &&
+      password === ADMIN_PASSWORD
+    ) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        name: "Administrator",
+        email: ADMIN_EMAIL,
+        role: "admin"
+      }));
 
-    if (!user) {
-      error.textContent = "Incorrect email or password.";
+      window.location.replace("index.html");
       return;
     }
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify({
-      name: user.name,
-      email: user.email,
-      role: "customer"
-    }));
-
-    window.location.replace("index.html");
+    error.textContent = "Incorrect email or password.";
   });
 }
