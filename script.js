@@ -324,7 +324,7 @@ function updateTotal() {
   }
 }
 
-function renderCart() {
+function rencerCart() {
   const box = $("#cartBox");
   if (!box) return;
 
@@ -558,20 +558,28 @@ function showConfirmation(order) {
 function renderRecords() {
   const box = $("#recordsList");
   if (!box) return;
+  const session = JSON.parse(
+  localStorage.getItem("kapeCorner.session.v1") || "null"
+);
 
   const search = ($("#searchBox")?.value || "").toLowerCase().trim();
   const filter = $("#statusFilter")?.value || "all";
 
   const filtered = orders.filter(order => {
-    const matchesSearch =
-      String(order.name || "").toLowerCase().includes(search) ||
-      String(order.id || "").toLowerCase().includes(search);
+  const matchesCustomer =
+    session &&
+    session.role === "customer" &&
+    order.customerEmail === session.email;
 
-    const matchesStatus =
-      filter === "all" || order.status === filter;
+  const matchesSearch =
+    String(order.name || "").toLowerCase().includes(search) ||
+    String(order.id || "").toLowerCase().includes(search);
 
-    return matchesSearch && matchesStatus;
-  });
+  const matchesStatus =
+    filter === "all" || order.status === filter;
+
+  return matchesCustomer && matchesSearch && matchesStatus;
+});
 
   if (filtered.length === 0) {
     box.innerHTML = `
