@@ -70,11 +70,11 @@ function renderOrders() {
 
   ordersContainer.innerHTML = orders.map(order => {
     const items = Array.isArray(order.items)
-      ? order.items.map(item =>
-          <li>${escapeHTML(item.name)} × ${Number(item.qty || 0)}</li>
-        ).join("")
-      : "";
-
+  ? order.items.map(item =>
+      <li>${escapeHTML(item.name)} × ${Number(item.qty || 0)}</li>
+    ).join("")
+  : "";
+  
     const options = STATUSES.map(status => `
       <option value="${status}"
         ${order.status === status ? "selected" : ""}>
