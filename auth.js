@@ -2,8 +2,8 @@
 
 const SESSION_KEY = "kapeCorner.session.v1";
 
-const ADMIN_EMAIL = "admin@kapecorner.com";
-const ADMIN_PASSWORD = "KapeCorner123";
+const LOGIN_EMAIL = "admin@kapecorner.com";
+const LOGIN_PASSWORD = "KapeCorner123";
 
 const loginForm = document.getElementById("loginForm");
 
@@ -20,19 +20,18 @@ if (loginForm) {
     error.textContent = "";
 
     if (
-      email === ADMIN_EMAIL &&
-      password === ADMIN_PASSWORD
+      email === LOGIN_EMAIL &&
+      password === LOGIN_PASSWORD
     ) {
       localStorage.setItem(SESSION_KEY, JSON.stringify({
-        name: "Administrator",
-        email: ADMIN_EMAIL,
-        role: "admin"
+        name: "Customer",
+        email: LOGIN_EMAIL,
+        role: "customer"
       }));
 
-      window.location.replace("index.html");
-      return;
+      window.location.href = "index.html";
+    } else {
+      error.textContent = "Incorrect email or password.";
     }
-
-    error.textContent = "Incorrect email or password.";
   });
 }
