@@ -49,7 +49,7 @@ const MENU = [
   },
   {
     id: "d3",
-    name: "Caramel Iced Coffee",
+    name: "caramel-iced-coffee",
     category: "Drinks",
     price: 130,
     description: "Refreshing iced coffee with caramel.",
@@ -57,7 +57,7 @@ const MENU = [
   },
   {
     id: "d4",
-    name: "Calamansi Cooler",
+    name: "calamansi cooler",
     category: "Drinks",
     price: 75,
     description: "Refreshing Filipino calamansi drink.",
