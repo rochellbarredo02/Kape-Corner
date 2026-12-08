@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | Kape Corner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">☕</div>
+      <h1>Create Account</h1>
+      <p class="auth-subtitle">Join Kape Corner today!</p>
+      <form id="registerForm">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input
+            type="text"
+            id="name"
+            placeholder="Enter your full name"
+            required>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Create a password"
+            minlength="6"
+            required>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm your password"
+            minlength="6"
+            required>
+        </div>
+        <p id="registerError" class="error"></p>
+        <button type="submit" class="btn btn-primary auth-button">
+          Create Account
+        </button>
+      </form>
+      <p class="auth-register">
+        Already have an account?
+        <a href="login.html">Login here</a>
+      </p>
+    </div>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>
