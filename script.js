@@ -31,7 +31,7 @@ const MENU = [
     category: "Drinks",
     price: 85,
     description: "Traditional strong Filipino coffee.",
-    image: "kapeng-barako.jepg"
+    image: "kapeng-barako.jpeg"
   },
   {
     id: "d3",
@@ -1589,7 +1589,7 @@ function updateTotal() {
   }
 }
 
-function rencerCart() {
+function renderCart() {
   const box = $("#cartBox");
   if (!box) return;
 
@@ -2210,7 +2210,7 @@ if (document.readyState === "loading") {
   }
 }
 
-function rencerCart() {
+function renderCart() {
   const box = $("#cartBox");
   if (!box) return;
 
