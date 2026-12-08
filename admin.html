@@ -4,36 +4,139 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Dashboard | Kape Corner</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
   <header class="site-header">
-    <h1>Kape Corner Admin</h1>
-    <button type="button" id="logoutBtn">Logout</button>
+    <div class="wrap header-row">
+      <span class="brand">Kape Corner Admin</span>
+      <div class="actions admin-actions" style="margin:0">
+        <a class="btn btn-small" href="index.html">View shop</a>
+        <button type="button" id="logoutBtn" class="btn btn-small" hidden>Logout</button>
+      </div>
+    </div>
   </header>
 
-  <main class="container">
-    <h2>Admin Dashboard</h2>
-    <p>Welcome, Administrator!</p>
+  <!-- LOGIN (demo only) -->
+  <section id="loginBox" class="section">
+    <div class="wrap login-wrap">
+      <form id="loginForm" class="panel" novalidate>
+        <h2>Admin login</h2>
+        <div class="field">
+          <label for="adminUser">Username</label>
+          <input id="adminUser" type="text" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="adminPass">Password</label>
+          <input id="adminPass" type="password" autocomplete="current-password">
+        </div>
+        <p class="error" id="loginError" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Log in</button>
+        <p class="muted small">Demo login: <strong>admin</strong> / <strong>admin123</strong></p>
+      </form>
+    </div>
+  </section>
 
-    <section>
-      <h3>Order Management</h3>
-      <p>View and manage customer orders here.</p>
+  <!-- DASHBOARD -->
+  <main id="dashboard" hidden>
 
-      <div id="adminOrders">
-        Loading orders...
+    <section class="section">
+      <div class="wrap">
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p>Welcome, Administrator! Here is a summary of your shop.</p>
+        <div class="stats">
+          <div class="stat"><span class="stat-num" id="statTotal">0</span><span>Total orders</span></div>
+          <div class="stat"><span class="stat-num" id="statPending">0</span><span>Pending</span></div>
+          <div class="stat"><span class="stat-num" id="statRevenue">₱0.00</span><span>Completed sales</span></div>
+          <div class="stat"><span class="stat-num" id="statCustomers">0</span><span>Customers</span></div>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h3>Customer Accounts</h3>
-      <div id="adminCustomers">
-        Loading customers...
+    <!-- ORDER MANAGEMENT -->
+    <section id="orders" class="section alt">
+      <div class="wrap">
+        <h2>Order management</h2>
+        <div class="toolbar">
+          <div>
+            <label for="orderSearch">Search</label>
+            <input id="orderSearch" type="search" placeholder="Name, phone, or reference no.">
+          </div>
+          <div>
+            <label for="orderStatus">Status</label>
+            <select id="orderStatus">
+              <option value="all">All</option>
+              <option>Pending</option>
+              <option>Preparing</option>
+              <option>Ready</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Customer orders</caption>
+            <thead>
+              <tr>
+                <th scope="col">Reference</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Type</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrders"></tbody>
+          </table>
+        </div>
+        <p id="ordersEmpty" class="empty" hidden></p>
+      </div>
+    </section>
+
+    <!-- CUSTOMER ACCOUNTS -->
+    <section id="customers" class="section">
+      <div class="wrap">
+        <h2>Customer accounts</h2>
+        <div class="toolbar">
+          <div>
+            <label for="customerSearch">Search</label>
+            <input id="customerSearch" type="search" placeholder="Name or phone">
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Customers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Mobile</th>
+                <th scope="col">Orders</th>
+                <th scope="col">Total spent</th>
+                <th scope="col">Last order</th>
+              </tr>
+            </thead>
+            <tbody id="adminCustomers"></tbody>
+          </table>
+        </div>
+        <p id="customersEmpty" class="empty" hidden></p>
       </div>
     </section>
   </main>
 
-  <script src="admin.js"></script>
+  <!-- Order details dialog -->
+  <dialog id="orderDialog" aria-labelledby="odTitle">
+    <h3 id="odTitle">Order</h3>
+    <div id="odBody"></div>
+    <div class="actions">
+      <button type="button" id="odClose" class="btn btn-primary">Close</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/admin.js"></script>
 </body>
 </html>
