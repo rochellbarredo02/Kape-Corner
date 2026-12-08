@@ -622,24 +622,16 @@ function renderRecords() {
   if (!box) return;
 
   const session = getSession();
+  if (!session) return;
 
   const search = ($("#searchBox")?.value || "")
-    .toLowerCase()
-    .trim();
+    .toLowerCase().trim();
 
   const filter = $("#statusFilter")?.value || "all";
 
-  if (!session || session.role !== "customer") {
-    box.innerHTML = `
-      <div class="panel empty">
-        Please log in to view your orders.
-      </div>
-    `;
-    return;
-  }
-
   const filtered = orders.filter(order => {
     const matchesCustomer =
+      session.role === "admin" ||
       String(order.customerEmail || "").toLowerCase() ===
       String(session.email || "").toLowerCase();
 
@@ -667,55 +659,26 @@ function renderRecords() {
 
     return `
       <article class="card record">
-
         <h3>${escapeHTML(order.name)}</h3>
 
-        <p>
-          <strong>Reference:</strong>
-          ${escapeHTML(order.id)}
-        </p>
-
-        <p>
-          <strong>Date:</strong>
-          ${new Date(order.date).toLocaleString("en-PH")}
-        </p>
-
-        <p>
-          <strong>Order type:</strong>
-          ${escapeHTML(order.type)}
-        </p>
-
-        <p>
-          <strong>Payment:</strong>
-          ${escapeHTML(order.payment)}
-        </p>
-
-        <p>
-          <strong>Mobile:</strong>
-          ${escapeHTML(order.phone)}
-        </p>
+        <p><strong>Reference:</strong> ${escapeHTML(order.id)}</p>
+        <p><strong>Date:</strong> ${new Date(order.date).toLocaleString("en-PH")}</p>
+        <p><strong>Order type:</strong> ${escapeHTML(order.type)}</p>
+        <p><strong>Payment:</strong> ${escapeHTML(order.payment)}</p>
+        <p><strong>Mobile:</strong> ${escapeHTML(order.phone)}</p>
 
         ${order.address ? `
-          <p>
-            <strong>Address:</strong>
-            ${escapeHTML(order.address)}
-          </p>
+          <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
         ` : ""}
 
         <h4>Items</h4>
-
         <ul class="summary-list">
           ${(order.items || []).map(item => `
-            <li>
-              ${escapeHTML(item.name)} × ${item.qty}
-            </li>
+            <li>${escapeHTML(item.name)} × ${item.qty}</li>
           `).join("")}
         </ul>
 
-        <p>
-          <strong>Total:</strong>
-          ${peso(order.total)}
-        </p>
+        <p><strong>Total:</strong> ${peso(order.total)}</p>
 
         <p>
           <strong>Status:</strong>
@@ -724,14 +687,12 @@ function renderRecords() {
           </span>
         </p>
 
-        ${!locked ? `
+        ${session.role === "admin" && !locked ? `
           <div class="field">
             <label>Update status</label>
-
             <select data-status="${escapeHTML(order.id)}">
               ${STATUSES.map(status => `
-                <option
-                  value="${status}"
+                <option value="${status}"
                   ${order.status === status ? "selected" : ""}>
                   ${status}
                 </option>
@@ -741,36 +702,29 @@ function renderRecords() {
         ` : ""}
 
         <div class="row">
-
-          <button
-            type="button"
-            class="btn btn-sm"
+          <button type="button" class="btn btn-sm"
             data-view="${escapeHTML(order.id)}">
             View / Edit
           </button>
 
-          ${!locked ? `
-            <button
-              type="button"
-              class="btn btn-danger btn-sm"
+          ${session.role === "admin" && !locked ? `
+            <button type="button" class="btn btn-danger btn-sm"
               data-cancel="${escapeHTML(order.id)}">
               Cancel
             </button>
           ` : ""}
 
-          <button
-            type="button"
-            class="btn btn-danger btn-sm"
-            data-delete="${escapeHTML(order.id)}">
-            Delete
-          </button>
-
+          ${session.role === "admin" ? `
+            <button type="button" class="btn btn-danger btn-sm"
+              data-delete="${escapeHTML(order.id)}">
+              Delete
+            </button>
+          ` : ""}
         </div>
       </article>
     `;
   }).join("");
 }
-
 /* ==========================================
    UPDATE STATUS
 ========================================== */
@@ -1076,7 +1030,11 @@ function loadSampleOrders() {
 function initializeApp() {
   const session = getSession();
 
-  if (!session || session.role !== "customer") {
+  if (
+    !session ||
+    !["admin", "customer"].includes(session.role)
+  ) {
+    window.location.replace("login.html");
     return;
   }
 
@@ -1101,13 +1059,14 @@ function initializeApp() {
 
   $("#menuGrid").addEventListener("click", event => {
     const button = event.target.closest("[data-add]");
-
-    if (button) {
+    if (button && session.role === "customer") {
       addToCart(button.dataset.add);
     }
   });
 
   $("#cartBox").addEventListener("click", event => {
+    if (session.role !== "customer") return;
+
     const plus = event.target.closest("[data-plus]");
     const minus = event.target.closest("[data-minus]");
     const remove = event.target.closest("[data-remove]");
@@ -1143,8 +1102,7 @@ function initializeApp() {
 
   $("#recordsList").addEventListener("change", event => {
     const select = event.target.closest("[data-status]");
-
-    if (select) {
+    if (select && session.role === "admin") {
       updateStatus(select.dataset.status, select.value);
     }
   });
@@ -1159,7 +1117,7 @@ function initializeApp() {
     });
   }
 
-  if ($("#loadSample")) {
+  if ($("#loadSample") && session.role === "customer") {
     $("#loadSample").addEventListener("click", loadSampleOrders);
   }
 
