@@ -4,11 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
-  const session = localStorage.getItem("kapeCorner.session.v1");
+(function() {
+  const session = JSON.parse(
+    localStorage.getItem("kapeCorner.session.v1") || "null"
+  );
 
-  if (!session) {
+  if (!session || session.role !== "customer") {
     window.location.replace("login.html");
   }
+})();
 </script>
   <title>Kape Corner – Online Ordering</title>
   <meta name="description" content="Front-end online ordering prototype for a fictional neighborhood café.">
