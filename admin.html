@@ -4,46 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Dashboard | Kape Corner</title>
-  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="admin.css">
 </head>
 
-<body>
+<body class="admin-page">
 
-  <!-- ADMIN HEADER -->
-  <header class="site-header">
-    <div class="container">
+  <header class="admin-header">
+    <div class="admin-container">
       <h1>☕ Kape Corner Admin</h1>
 
-      <button
-        type="button"
-        class="btn btn-primary"
-        id="logoutBtn">
+      <button type="button" id="logoutBtn">
         Logout
       </button>
     </div>
   </header>
 
-  <main class="container">
+  <main class="admin-container">
 
-    <!-- DASHBOARD TITLE -->
-    <section class="panel">
+    <section class="admin-panel">
       <h2>Admin Dashboard</h2>
       <p>Manage customer orders and accounts.</p>
     </section>
 
-    <!-- CUSTOMER ORDERS -->
-    <section class="panel">
+    <section class="admin-panel">
       <h2>Customer Orders</h2>
-
       <div id="adminOrders">
         Loading orders...
       </div>
     </section>
 
-    <!-- CUSTOMER ACCOUNTS -->
-    <section class="panel">
+    <section class="admin-panel">
       <h2>Customer Accounts</h2>
-
       <div id="adminCustomers">
         Loading customers...
       </div>
@@ -51,7 +43,6 @@
 
   </main>
 
-  <!-- JAVASCRIPT -->
   <script src="admin.js"></script>
 
 </body>
