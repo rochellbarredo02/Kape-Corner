@@ -2,8 +2,8 @@ const USERS_KEY = "kapeCorner.users.v1";
 const SESSION_KEY = "kapeCorner.session.v1";
 
 // Demo admin account
-const ADMIN_EMAIL = "admin@kapecorner.com";
-const ADMIN_PASSWORD = "Admin123";
+const ADMIN_EMAIL = "kapecorner@gmail.com";
+const ADMIN_PASSWORD = "kapecorner123";
 
 function getUsers() {
   return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
