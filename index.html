@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+  const session = localStorage.getItem("kapeCorner.session.v1");
+
+  if (!session) {
+    window.location.replace("login.html");
+  }
+</script>
   <title>Kape Corner – Online Ordering</title>
   <meta name="description" content="Front-end online ordering prototype for a fictional neighborhood café.">
   <link rel="stylesheet" href="style.css">
