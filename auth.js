@@ -3,11 +3,6 @@
 const USERS_KEY = "kapeCorner.users.v1";
 const SESSION_KEY = "kapeCorner.session.v1";
 
-// Demo admin account
-const ADMIN_EMAIL = "kapecorner@gmail.com";
-const ADMIN_PASSWORD = "kapecorner123";
-
-// GET REGISTERED USERS
 function getUsers() {
   try {
     const users = JSON.parse(
@@ -15,12 +10,11 @@ function getUsers() {
     );
 
     return Array.isArray(users) ? users : [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
-// LOGIN FUNCTION
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
@@ -35,24 +29,8 @@ if (loginForm) {
 
     error.textContent = "";
 
-    // ADMIN LOGIN
-    if (
-      email === ADMIN_EMAIL &&
-      password === ADMIN_PASSWORD
-    ) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({
-        name: "Administrator",
-        email: ADMIN_EMAIL,
-        role: "admin"
-      }));
-
-      window.location.href = "index.html";
-      return;
-    }
-
-    // CUSTOMER LOGIN
     const user = getUsers().find(account =>
-      account.email === email &&
+      String(account.email).toLowerCase() === email &&
       account.password === password
     );
 
@@ -67,6 +45,6 @@ if (loginForm) {
       role: "customer"
     }));
 
-    window.location.href = "index.html";
+    window.location.replace("index.html");
   });
 }
