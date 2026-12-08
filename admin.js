@@ -14,7 +14,6 @@ const session = JSON.parse(
   localStorage.getItem(SESSION_KEY) || "null"
 );
 
-// Only an admin session can open this dashboard
 if (!session || session.role !== "admin") {
   window.location.href = "login.html";
 }
@@ -57,7 +56,6 @@ function formatDate(date) {
   return parsedDate.toLocaleString();
 }
 
-// DISPLAY ALL ORDERS
 function renderOrders() {
   const orders = getOrders();
 
@@ -70,11 +68,11 @@ function renderOrders() {
 
   ordersContainer.innerHTML = orders.map(order => {
     const items = Array.isArray(order.items)
-  ? order.items.map(item =>
-      <li>${escapeHTML(item.name)} × ${Number(item.qty || 0)}</li>
-    ).join("")
-  : "";
-  
+      ? order.items.map(item =>
+          <li>${escapeHTML(item.name)} × ${Number(item.qty || 0)}</li>
+        ).join("")
+      : "";
+
     const options = STATUSES.map(status => `
       <option value="${status}"
         ${order.status === status ? "selected" : ""}>
@@ -85,17 +83,14 @@ function renderOrders() {
     return `
       <article class="admin-order">
         <h4>Order: ${escapeHTML(order.id)}</h4>
-
         <p><strong>Customer:</strong> ${escapeHTML(order.name)}</p>
         <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
         <p><strong>Order Type:</strong> ${escapeHTML(order.type)}</p>
         <p><strong>Address:</strong> ${escapeHTML(order.address || "Pickup")}</p>
         <p><strong>Payment:</strong> ${escapeHTML(order.payment)}</p>
         <p><strong>Date:</strong> ${escapeHTML(formatDate(order.date))}</p>
-
         <p><strong>Items:</strong></p>
         <ul>${items}</ul>
-
         <p><strong>Total:</strong> ${formatMoney(order.total)}</p>
 
         <label>
@@ -105,14 +100,12 @@ function renderOrders() {
             ${options}
           </select>
         </label>
-
         <hr>
       </article>
     `;
   }).join("");
 }
 
-// DISPLAY REGISTERED CUSTOMERS
 function renderCustomers() {
   const users = getUsers();
 
@@ -132,7 +125,6 @@ function renderCustomers() {
   `).join("");
 }
 
-// UPDATE ORDER STATUS
 if (ordersContainer) {
   ordersContainer.addEventListener("change", function(event) {
     if (!event.target.matches(".status-select")) return;
@@ -156,7 +148,6 @@ if (ordersContainer) {
   });
 }
 
-// LOGOUT
 if (logoutBtn) {
   logoutBtn.addEventListener("click", function() {
     localStorage.removeItem(SESSION_KEY);
@@ -164,6 +155,5 @@ if (logoutBtn) {
   });
 }
 
-// INITIAL DISPLAY
 renderOrders();
 renderCustomers();
