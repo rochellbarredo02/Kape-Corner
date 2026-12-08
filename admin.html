@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Kape Corner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>Kape Corner Admin</h1>
+    <button type="button" id="logoutBtn">Logout</button>
+  </header>
+
+  <main class="container">
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, Administrator!</p>
+
+    <section>
+      <h3>Order Management</h3>
+      <p>View and manage customer orders here.</p>
+
+      <div id="adminOrders">
+        Loading orders...
+      </div>
+    </section>
+
+    <section>
+      <h3>Customer Accounts</h3>
+      <div id="adminCustomers">
+        Loading customers...
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
