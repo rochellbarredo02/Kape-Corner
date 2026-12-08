@@ -478,8 +478,12 @@ function placeOrder(event) {
   const subtotal = getSubtotal(cart);
   const deliveryFee = type === "Delivery" ? DELIVERY_FEE : 0;
 
+  const session = JSON.parse(
+  localStorage.getItem("kapeCorner.session.v1") || "null"
+);
   const order = {
     id: generateReference(),
+    customerEmail: session ? session.email : "",
     name: $("#custName").value.trim(),
     phone: $("#custPhone").value.trim(),
     address: type === "Delivery" ? $("#custAddress").value.trim() : "",
